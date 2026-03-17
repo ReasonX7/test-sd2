@@ -1,0 +1,27 @@
+export type { EditorCommands, CommandProps, Command, ChainedCommand, ChainableCommandObject, CanCommand, CanObject, CoreCommands, ExtensionCommands, CoreCommandMap, ExtensionCommandMap, } from './core/types/ChainedCommands';
+export type { NodeAttributesMap, NodeName, NodeAttrs, TypedNode } from './core/types/NodeAttributesMap';
+export { isNodeType, assertNodeType } from './core/types/NodeAttributesMap';
+export type { MarkAttributesMap, MarkName, MarkAttrs, TypedMark } from './core/types/MarkAttributesMap';
+export { isMarkType } from './core/types/MarkAttributesMap';
+export type { BlockNodeAttributes, OxmlNodeAttributes, TableNodeAttributes, TextContainerAttributes, InlineNodeAttributes, ShapeNodeAttributes, } from './core/types/NodeCategories';
+export type { ParagraphAttrs, ParagraphProperties, NumberingProperties, IndentationProperties, SpacingProperties, ListRendering, SectionMargins, } from './extensions/types/node-attributes';
+export type { TableAttrs, TableRowAttrs, TableCellAttrs, TableHeaderAttrs, TableProperties, TableRowProperties, TableCellProperties, TableMeasurement, TableBorders, TableLook, TableGrid, CellMargins, BorderSpec, ShadingProperties, ThemeColor, } from './extensions/types/node-attributes';
+export type { ImageAttrs, ImageSize, ImagePadding, ImageWrap, ImageTransformData, } from './extensions/types/node-attributes';
+export type { RunAttrs, RunProperties } from './extensions/types/node-attributes';
+export type { DocumentAttrs, TextAttrs, LineBreakAttrs, HardBreakAttrs, StructuredContentAttrs, DocumentSectionAttrs, } from './extensions/types/node-attributes';
+export type { TabAttrs, BookmarkStartAttrs, BookmarkEndAttrs } from './extensions/types/node-attributes';
+export type { ShapeContainerAttrs, ShapeGroupAttrs, ShapeGroupSize, ShapeGroupPadding, ShapeGroupMarginOffset, ShapeTextboxAttrs, VectorShapeAttrs, VectorShapeTextInsets, } from './extensions/types/node-attributes';
+export type { MentionAttrs, PageReferenceAttrs, PageNumberAttrs, TotalPageCountAttrs, } from './extensions/types/node-attributes';
+export type { FieldAnnotationAttrs, FieldAnnotationSize } from './extensions/types/node-attributes';
+export type { ContentBlockAttrs, ContentBlockSize, ContentBlockMarginOffset, TableOfContentsAttrs, StructuredContentBlockAttrs, DocumentPartObjectAttrs, } from './extensions/types/node-attributes';
+export type { PassthroughBlockAttrs, PassthroughInlineAttrs } from './extensions/types/node-attributes';
+export type { PermStartAttrs, PermEndAttrs } from './extensions/types/node-attributes';
+export type { CommentRangeStartAttrs, CommentRangeEndAttrs, CommentReferenceAttrs, } from './extensions/types/node-attributes';
+export type { BoldAttrs, ItalicAttrs, UnderlineAttrs, UnderlineStyle, StrikeAttrs, LinkAttrs, TargetFrameOption, HighlightAttrs, HighlightColor, TextStyleAttrs, TrackInsertAttrs, TrackDeleteAttrs, TrackFormatEntry, TrackFormatAttrs, CommentMarkAttrs, } from './extensions/types/mark-attributes';
+export { defineNode } from './core/defineNode';
+export { defineMark } from './core/defineMark';
+export type { NodeConfig } from './core/Node';
+export type { MarkConfig } from './core/Mark';
+export type { OxmlNodeConfig } from './core/OxmlNode';
+export type { ProseMirrorJSON, ProseMirrorJSONNode, ProseMirrorJSONMark } from './core/types/EditorTypes';
+//# sourceMappingURL=types.d.ts.map

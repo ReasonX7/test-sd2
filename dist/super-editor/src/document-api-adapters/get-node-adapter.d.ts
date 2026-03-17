@@ -1,0 +1,12 @@
+import { Editor } from '../core/Editor';
+import { GetNodeByIdInput, NodeAddress, SDNodeResult } from '@superdoc/document-api';
+/**
+ * Resolves a {@link NodeAddress} to an {@link SDNodeResult} by looking up the
+ * node in the editor's current document state and projecting it to SDM/1.
+ */
+export declare function getNodeAdapter(editor: Editor, address: NodeAddress): SDNodeResult;
+/**
+ * Resolves a block node by its ID (and optional type) to an {@link SDNodeResult}.
+ */
+export declare function getNodeByIdAdapter(editor: Editor, input: GetNodeByIdInput): SDNodeResult;
+//# sourceMappingURL=get-node-adapter.d.ts.map

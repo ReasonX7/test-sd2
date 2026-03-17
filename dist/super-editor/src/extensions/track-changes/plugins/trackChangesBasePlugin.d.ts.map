@@ -1,0 +1,1 @@
+{"version":3,"file":"trackChangesBasePlugin.d.ts","sourceRoot":"","sources":["../../../../../../../super-editor/src/extensions/track-changes/plugins/trackChangesBasePlugin.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,MAAM,EAAE,SAAS,EAAE,MAAM,mBAAmB,CAAC;AACtD,OAAO,EAAc,aAAa,EAAE,MAAM,kBAAkB,CAAC;AAI7D,eAAO,MAAM,yBAAyB,gBAAoC,CAAC;AAE3E,eAAO,MAAM,sBAAsB;;;;;EAiGlC,CAAC"}

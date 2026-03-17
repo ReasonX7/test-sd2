@@ -1,0 +1,8 @@
+import { NodeTranslator } from '../../../node-translator/index.js';
+/**
+ * The NodeTranslator instance for the lvlJc element.
+ * @type {import('@translator').NodeTranslator}
+ * @see {@link https://ecma-international.org/publications-and-standards/standards/ecma-376/} "Fundamentals And Markup Language Reference", page 704
+ */
+export declare const translator: Readonly<NodeTranslator>;
+//# sourceMappingURL=lvlJc-translator.d.ts.map

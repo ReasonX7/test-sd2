@@ -1,0 +1,17 @@
+import { handleDocPartObj } from './handle-doc-part-obj';
+/**
+ * There are multiple types of w:sdt nodes.
+ * We need to route to the correct handler depending on certain properties.
+ * Example: If tag has documentSection type, we handle it as a document section node.
+ * If it has structuredContent type, we handle it as a structured content node.
+ * @param {Object} node
+ * @returns {Object}
+ */
+export declare function sdtNodeTypeStrategy(node: any): {
+    type: string;
+    handler: typeof handleDocPartObj;
+} | {
+    type: string;
+    handler: null;
+};
+//# sourceMappingURL=sdt-node-type-strategy.d.ts.map

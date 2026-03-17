@@ -1,0 +1,2 @@
+export declare const OOXML_Z_INDEX_BASE = 251658240;
+//# sourceMappingURL=constants.d.ts.map

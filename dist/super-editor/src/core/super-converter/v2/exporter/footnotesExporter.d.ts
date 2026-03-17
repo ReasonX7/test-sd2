@@ -1,0 +1,19 @@
+export declare const createFootnoteElement: (footnote: any, exportContext: any) => any;
+export declare const prepareFootnotesXmlForExport: ({ footnotes, editor, converter, convertedXml }: {
+    footnotes: any;
+    editor: any;
+    converter: any;
+    convertedXml: any;
+}) => {
+    updatedXml: any;
+    relationships: {
+        type: string;
+        name: string;
+        attributes: {
+            Type: string;
+            Target: string;
+        };
+    }[];
+    media: {};
+};
+//# sourceMappingURL=footnotesExporter.d.ts.map

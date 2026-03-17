@@ -1,0 +1,735 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { mount } from '@vue/test-utils';
+import { ref, reactive, h, defineComponent, nextTick } from 'vue';
+
+let superdocStoreStub;
+let commentsStoreStub;
+
+vi.mock('@superdoc/stores/superdoc-store', () => ({
+  useSuperdocStore: () => superdocStoreStub,
+}));
+
+vi.mock('@superdoc/stores/comments-store', () => ({
+  useCommentsStore: () => commentsStoreStub,
+}));
+
+vi.mock('@superdoc/helpers/use-selection', () => ({
+  default: vi.fn((params) => ({ getValues: () => ({ ...params }), selectionBounds: params.selectionBounds || {} })),
+}));
+
+vi.mock('@superdoc/super-editor', () => ({
+  SuperInput: defineComponent({
+    name: 'SuperInputStub',
+    setup(_, { slots }) {
+      return () => h('textarea', slots.default?.());
+    },
+  }),
+}));
+
+const simpleStub = (name, emits = []) =>
+  defineComponent({
+    name,
+    props: ['comment', 'config', 'state', 'isDisabled', 'timestamp', 'users'],
+    emits,
+    setup(props, { emit }) {
+      return () =>
+        h(
+          'div',
+          {
+            class: `${name}-stub`,
+            onClick: () => {
+              if (emits.includes('click')) emit('click');
+            },
+          },
+          [],
+        );
+    },
+  });
+
+const CommentHeaderStub = defineComponent({
+  name: 'CommentHeaderStub',
+  props: ['config', 'timestamp', 'comment'],
+  emits: ['resolve', 'reject', 'overflow-select'],
+  setup(props, { emit }) {
+    return () =>
+      h('div', { class: 'comment-header-stub', 'data-comment-id': props.comment.commentId }, [
+        h('button', { class: 'resolve-btn', onClick: () => emit('resolve') }, 'resolve'),
+        h('button', { class: 'reject-btn', onClick: () => emit('reject') }, 'reject'),
+        h('button', { class: 'overflow-btn', onClick: () => emit('overflow-select', 'edit') }, 'edit'),
+      ]);
+  },
+});
+
+const InternalDropdownStub = defineComponent({
+  name: 'InternalDropdownStub',
+  props: ['isDisabled', 'state'],
+  emits: ['select'],
+  setup(props, { emit }) {
+    return () =>
+      h('div', {
+        class: 'internal-dropdown-stub',
+        onClick: () => emit('select', props.state === 'internal' ? 'external' : 'internal'),
+      });
+  },
+});
+
+let commentInputFocusSpies;
+
+const CommentInputStub = defineComponent({
+  name: 'CommentInputStub',
+  props: ['users', 'config', 'comment'],
+  setup(_, { expose }) {
+    const focusSpy = vi.fn();
+    commentInputFocusSpies.push(focusSpy);
+    expose({ focus: focusSpy });
+    return () => h('div', { class: 'comment-input-stub' });
+  },
+});
+
+const AvatarStub = simpleStub('Avatar');
+
+vi.mock('@superdoc/components/CommentsLayer/InternalDropdown.vue', () => ({ default: InternalDropdownStub }));
+vi.mock('@superdoc/components/CommentsLayer/CommentHeader.vue', () => ({ default: CommentHeaderStub }));
+vi.mock('@superdoc/components/CommentsLayer/CommentInput.vue', () => ({ default: CommentInputStub }));
+vi.mock('@superdoc/components/general/Avatar.vue', () => ({ default: AvatarStub }));
+
+vi.mock('@superdoc/core/collaboration/permissions', () => ({
+  PERMISSIONS: { MANAGE_COMMENTS: 'manage' },
+  isAllowed: () => true,
+}));
+
+const mountDialog = async ({ baseCommentOverrides = {}, extraComments = [], props = {} } = {}) => {
+  const baseComment = reactive({
+    uid: 'uid-1',
+    commentId: 'comment-1',
+    parentCommentId: null,
+    email: 'author@example.com',
+    commentText: '<p>Hello</p>',
+    fileId: 'doc-1',
+    fileType: 'DOCX',
+    setActive: vi.fn(),
+    setText: vi.fn(),
+    setIsInternal: vi.fn(),
+    resolveComment: vi.fn(),
+    trackedChange: false,
+    importedId: null,
+    trackedChangeType: null,
+    trackedChangeText: null,
+    deletedText: null,
+    selection: {
+      getValues: () => ({ selectionBounds: { top: 110, bottom: 130, left: 15, right: 30 } }),
+      selectionBounds: { top: 110, bottom: 130, left: 15, right: 30 },
+    },
+  });
+
+  Object.assign(baseComment, baseCommentOverrides);
+
+  superdocStoreStub = {
+    activeZoom: ref(100),
+    user: reactive({ name: 'Editor', email: 'editor@example.com' }),
+  };
+
+  commentsStoreStub = {
+    addComment: vi.fn(),
+    cancelComment: vi.fn(),
+    deleteComment: vi.fn(),
+    removePendingComment: vi.fn(),
+    setActiveComment: vi.fn(),
+    getPendingComment: vi.fn(() => ({
+      commentId: 'pending-1',
+      selection: baseComment.selection,
+      isInternal: true,
+    })),
+    commentsList: [baseComment, ...extraComments],
+    suppressInternalExternal: ref(false),
+    getConfig: ref({ readOnly: false }),
+    activeComment: ref(null),
+    floatingCommentsOffset: ref(0),
+    pendingComment: ref(null),
+    currentCommentText: ref('<p>Pending</p>'),
+    isDebugging: ref(false),
+    editingCommentId: ref(null),
+    editorCommentPositions: ref({}),
+    hasSyncedCollaborationComments: ref(false),
+    generalCommentIds: ref([]),
+    getFloatingComments: ref([]),
+    commentsByDocument: ref(new Map()),
+    documentsWithConverations: ref([]),
+    isCommentsListVisible: ref(false),
+    isFloatingCommentsReady: ref(false),
+    hasInitializedLocations: ref(true),
+    isCommentHighlighted: ref(false),
+  };
+
+  const superdocStub = {
+    config: { role: 'editor', isInternal: true },
+    users: [
+      { name: 'Internal', email: 'internal@example.com', access: { role: 'internal' } },
+      { name: 'External', email: 'external@example.com', access: { role: 'external' } },
+    ],
+    activeEditor: {
+      commands: {
+        setCursorById: vi.fn(),
+        rejectTrackedChangeById: vi.fn(),
+        acceptTrackedChangeById: vi.fn(),
+        setCommentInternal: vi.fn(),
+        resolveComment: vi.fn(),
+      },
+    },
+    emit: vi.fn(),
+  };
+
+  document.body.innerHTML = '<div id="host"></div>';
+
+  const component = (await import('./CommentDialog.vue')).default;
+  const wrapper = mount(component, {
+    props: {
+      comment: baseComment,
+      autoFocus: true,
+      ...props,
+    },
+    global: {
+      config: {
+        globalProperties: {
+          $superdoc: superdocStub,
+        },
+      },
+      directives: {
+        'click-outside': {
+          mounted(el, binding) {
+            el.__clickOutside = binding.value;
+          },
+          unmounted(el) {
+            delete el.__clickOutside;
+          },
+        },
+      },
+    },
+  });
+
+  await nextTick();
+  return { wrapper, baseComment, superdocStub };
+};
+
+describe('CommentDialog.vue', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    commentInputFocusSpies = [];
+  });
+
+  it('focuses the comment on mount and adds replies', async () => {
+    const { wrapper, baseComment, superdocStub } = await mountDialog();
+
+    await nextTick();
+    expect(baseComment.setActive).toHaveBeenCalledWith(superdocStub);
+    expect(superdocStub.activeEditor.commands.setCursorById).toHaveBeenCalledWith(baseComment.commentId);
+    expect(commentsStoreStub.activeComment.value).toBe(baseComment.commentId);
+
+    // Click the reply pill to expand the editor
+    const pill = wrapper.find('.reply-pill');
+    await pill.trigger('click');
+    await nextTick();
+
+    commentsStoreStub.pendingComment.value = {
+      commentId: 'pending-1',
+      selection: baseComment.selection,
+      isInternal: true,
+    };
+    await nextTick();
+
+    const addButton = wrapper.find('button.reply-btn-primary');
+    await addButton.trigger('click');
+    expect(commentsStoreStub.getPendingComment).toHaveBeenCalled();
+    expect(commentsStoreStub.addComment).toHaveBeenCalledWith({
+      superdoc: superdocStub,
+      comment: expect.objectContaining({ commentId: 'pending-1' }),
+    });
+  });
+
+  it('handles resolve and reject for tracked change comments', async () => {
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      baseCommentOverrides: {
+        trackedChange: true,
+        trackedChangeType: 'trackInsert',
+        trackedChangeText: 'Added',
+        deletedText: 'Removed',
+      },
+    });
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+    header.vm.$emit('resolve');
+    expect(superdocStub.activeEditor.commands.acceptTrackedChangeById).toHaveBeenCalledWith(baseComment.commentId);
+    expect(baseComment.resolveComment).toHaveBeenCalledWith({
+      email: superdocStoreStub.user.email,
+      name: superdocStoreStub.user.name,
+      superdoc: expect.any(Object),
+    });
+
+    header.vm.$emit('reject');
+    expect(superdocStub.activeEditor.commands.rejectTrackedChangeById).toHaveBeenCalledWith(baseComment.commentId);
+  });
+
+  it('calls custom accept handler instead of default behavior when configured', async () => {
+    const customAcceptHandler = vi.fn();
+
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      baseCommentOverrides: {
+        trackedChange: true,
+        trackedChangeType: 'trackInsert',
+        trackedChangeText: 'Added',
+      },
+    });
+
+    // Configure custom handler
+    superdocStub.config.onTrackedChangeBubbleAccept = customAcceptHandler;
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+    header.vm.$emit('resolve');
+
+    // Custom handler should be called
+    expect(customAcceptHandler).toHaveBeenCalledWith(baseComment, superdocStub.activeEditor);
+
+    // Default accept command should NOT be called (custom handler replaces it)
+    expect(superdocStub.activeEditor.commands.acceptTrackedChangeById).not.toHaveBeenCalled();
+
+    // resolveComment should ALWAYS be called to prevent ghost bubbles (SD-2049)
+    expect(baseComment.resolveComment).toHaveBeenCalled();
+
+    // Cleanup should still happen
+    await nextTick();
+    expect(commentsStoreStub.activeComment.value).toBe(null);
+    expect(commentsStoreStub.setActiveComment).toHaveBeenCalledWith(superdocStub, null);
+  });
+
+  it('calls custom reject handler instead of default behavior when configured', async () => {
+    const customRejectHandler = vi.fn();
+
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      baseCommentOverrides: {
+        trackedChange: true,
+        trackedChangeType: 'trackDelete',
+        deletedText: 'Removed',
+      },
+    });
+
+    // Configure custom handler
+    superdocStub.config.onTrackedChangeBubbleReject = customRejectHandler;
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+    header.vm.$emit('reject');
+
+    // Custom handler should be called
+    expect(customRejectHandler).toHaveBeenCalledWith(baseComment, superdocStub.activeEditor);
+
+    // Default reject command should NOT be called (custom handler replaces it)
+    expect(superdocStub.activeEditor.commands.rejectTrackedChangeById).not.toHaveBeenCalled();
+
+    // resolveComment should ALWAYS be called to prevent ghost bubbles (SD-2049)
+    expect(baseComment.resolveComment).toHaveBeenCalled();
+
+    // Cleanup should still happen
+    await nextTick();
+    expect(commentsStoreStub.activeComment.value).toBe(null);
+    expect(commentsStoreStub.setActiveComment).toHaveBeenCalledWith(superdocStub, null);
+  });
+
+  it('uses default behavior when custom handler is not a function', async () => {
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      baseCommentOverrides: {
+        trackedChange: true,
+        trackedChangeType: 'trackInsert',
+        trackedChangeText: 'Added',
+      },
+    });
+
+    // Set to non-function value
+    superdocStub.config.onTrackedChangeBubbleAccept = 'not-a-function';
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+    header.vm.$emit('resolve');
+
+    // Default behavior should be called
+    expect(superdocStub.activeEditor.commands.acceptTrackedChangeById).toHaveBeenCalledWith(baseComment.commentId);
+    expect(baseComment.resolveComment).toHaveBeenCalled();
+  });
+
+  it('uses default behavior when no custom handler is configured', async () => {
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      baseCommentOverrides: {
+        trackedChange: true,
+        trackedChangeType: 'trackInsert',
+        trackedChangeText: 'Added',
+      },
+    });
+
+    // Explicitly ensure no handlers are configured
+    expect(superdocStub.config.onTrackedChangeBubbleAccept).toBeUndefined();
+    expect(superdocStub.config.onTrackedChangeBubbleReject).toBeUndefined();
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+
+    // Test accept
+    header.vm.$emit('resolve');
+    expect(superdocStub.activeEditor.commands.acceptTrackedChangeById).toHaveBeenCalledWith(baseComment.commentId);
+    expect(baseComment.resolveComment).toHaveBeenCalled();
+
+    // Test reject
+    header.vm.$emit('reject');
+    expect(superdocStub.activeEditor.commands.rejectTrackedChangeById).toHaveBeenCalledWith(baseComment.commentId);
+  });
+
+  it('still runs cleanup when custom handler does nothing (no-op)', async () => {
+    const noOpHandler = vi.fn(); // Does nothing, just records call
+
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      baseCommentOverrides: {
+        trackedChange: true,
+        trackedChangeType: 'trackInsert',
+        trackedChangeText: 'Added',
+      },
+    });
+
+    superdocStub.config.onTrackedChangeBubbleAccept = noOpHandler;
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+    header.vm.$emit('resolve');
+
+    // Handler was called
+    expect(noOpHandler).toHaveBeenCalledWith(baseComment, superdocStub.activeEditor);
+
+    // Default accept command should NOT run (custom handler replaces it)
+    expect(superdocStub.activeEditor.commands.acceptTrackedChangeById).not.toHaveBeenCalled();
+
+    // resolveComment should ALWAYS be called to prevent ghost bubbles (SD-2049)
+    expect(baseComment.resolveComment).toHaveBeenCalled();
+
+    // Cleanup should still happen (dialog closes even though handler did nothing)
+    await nextTick();
+    expect(commentsStoreStub.activeComment.value).toBe(null);
+    expect(commentsStoreStub.setActiveComment).toHaveBeenCalledWith(superdocStub, null);
+  });
+
+  it('does not call custom handler for non-tracked-change comments', async () => {
+    const customAcceptHandler = vi.fn();
+    const customRejectHandler = vi.fn();
+
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      baseCommentOverrides: {
+        trackedChange: false, // Regular comment, not a tracked change
+        commentText: '<p>Regular comment</p>',
+      },
+    });
+
+    superdocStub.config.onTrackedChangeBubbleAccept = customAcceptHandler;
+    superdocStub.config.onTrackedChangeBubbleReject = customRejectHandler;
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+
+    // Resolve on regular comment should use default behavior (resolveComment)
+    header.vm.$emit('resolve');
+    expect(customAcceptHandler).not.toHaveBeenCalled();
+    expect(baseComment.resolveComment).toHaveBeenCalled();
+
+    // Reject on regular comment should delete the comment
+    header.vm.$emit('reject');
+    expect(customRejectHandler).not.toHaveBeenCalled();
+    expect(commentsStoreStub.deleteComment).toHaveBeenCalledWith({
+      superdoc: superdocStub,
+      commentId: baseComment.commentId,
+    });
+  });
+
+  it('supports editing threaded comments and toggling internal state', async () => {
+    const childComment = reactive({
+      uid: 'uid-2',
+      commentId: 'child-1',
+      parentCommentId: 'comment-1',
+      email: 'child@example.com',
+      commentText: '<p>Child</p>',
+      fileId: 'doc-1',
+      fileType: 'DOCX',
+      setActive: vi.fn(),
+      setText: vi.fn(),
+      setIsInternal: vi.fn(),
+      resolveComment: vi.fn(),
+      trackedChange: false,
+      selection: {
+        getValues: () => ({ selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 } }),
+        selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 },
+      },
+    });
+
+    const { wrapper, baseComment, superdocStub } = await mountDialog({
+      extraComments: [childComment],
+    });
+
+    // Activate the comment so child replies become visible
+    commentsStoreStub.activeComment.value = baseComment.commentId;
+    await nextTick();
+
+    const headers = wrapper.findAllComponents(CommentHeaderStub);
+    headers[1].vm.$emit('overflow-select', 'edit');
+    expect(commentsStoreStub.editingCommentId.value).toBe(childComment.commentId);
+    expect(commentsStoreStub.setActiveComment).toHaveBeenCalledWith(superdocStub, childComment.commentId);
+
+    commentsStoreStub.currentCommentText.value = '<p>Updated</p>';
+    await nextTick();
+    await nextTick();
+    const updateButton = wrapper.findAll('button.sd-button.primary').find((btn) => btn.text() === 'Update');
+    await updateButton.trigger('click');
+    expect(childComment.setText).toHaveBeenCalledWith({ text: '<p>Updated</p>', superdoc: superdocStub });
+    expect(commentsStoreStub.removePendingComment).toHaveBeenCalledWith(superdocStub);
+
+    headers[1].vm.$emit('overflow-select', 'delete');
+    expect(commentsStoreStub.deleteComment).toHaveBeenCalledWith({
+      superdoc: superdocStub,
+      commentId: childComment.commentId,
+    });
+
+    const dropdown = wrapper.findComponent(InternalDropdownStub);
+    dropdown.vm.$emit('select', 'external');
+    expect(baseComment.setIsInternal).toHaveBeenCalledWith({ isInternal: false, superdoc: superdocStub });
+  });
+
+  it('prepopulates edit text from a ref-based commentText value', async () => {
+    const baseCommentWithRef = {
+      commentText: { value: '<p>Ref text</p>' },
+    };
+
+    const { wrapper, superdocStub } = await mountDialog({
+      baseCommentOverrides: baseCommentWithRef,
+    });
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+    header.vm.$emit('overflow-select', 'edit');
+
+    expect(commentsStoreStub.currentCommentText.value).toBe('<p>Ref text</p>');
+    expect(typeof commentsStoreStub.currentCommentText.value).toBe('string');
+    expect(commentsStoreStub.currentCommentText.value).not.toBe(baseCommentWithRef.commentText);
+    expect(commentsStoreStub.setActiveComment).toHaveBeenCalledWith(superdocStub, 'comment-1');
+  });
+
+  it('auto-focuses the edit input when entering edit mode', async () => {
+    const { wrapper } = await mountDialog();
+
+    const header = wrapper.findComponent(CommentHeaderStub);
+    header.vm.$emit('overflow-select', 'edit');
+    await nextTick();
+
+    expect(commentInputFocusSpies.at(-1)).toHaveBeenCalled();
+  });
+
+  it('auto-focuses the new comment input when reply pill is clicked', async () => {
+    const { wrapper, baseComment } = await mountDialog();
+    commentsStoreStub.activeComment.value = baseComment.commentId;
+    await nextTick();
+
+    // Click the reply pill to expand the editor
+    const pill = wrapper.find('.reply-pill');
+    expect(pill.exists()).toBe(true);
+    await pill.trigger('click');
+    await nextTick();
+
+    expect(commentInputFocusSpies.at(-1)).toHaveBeenCalled();
+  });
+
+  it('emits dialog-exit when clicking outside active comment and no track changes highlighted', async () => {
+    const { wrapper, baseComment } = await mountDialog();
+    commentsStoreStub.activeComment.value = baseComment.commentId;
+
+    const eventTarget = document.createElement('div');
+    const handler = wrapper.element.__clickOutside;
+    handler({ target: eventTarget, classList: { contains: () => false } });
+
+    expect(commentsStoreStub.setActiveComment).toHaveBeenCalledWith(expect.any(Object), null);
+    expect(wrapper.emitted('dialog-exit')).toHaveLength(1);
+  });
+
+  it('does not emit dialog-exit when track changes highlighted', async () => {
+    const { wrapper, baseComment } = await mountDialog();
+    commentsStoreStub.activeComment.value = baseComment.commentId;
+    commentsStoreStub.isCommentHighlighted.value = true;
+
+    const eventTarget = document.createElement('div');
+    const handler = wrapper.element.__clickOutside;
+    handler({ target: eventTarget, classList: { contains: () => false } });
+
+    expect(commentsStoreStub.setActiveComment).not.toHaveBeenCalled();
+    expect(wrapper.emitted()).not.toHaveProperty('dialog-exit');
+  });
+
+  it('sorts tracked change parent first, then child comments by creation time', async () => {
+    // Simulate a tracked change with two comments on it
+    // The comments were created after the tracked change but should appear below it
+    const childComment1 = reactive({
+      uid: 'uid-child-1',
+      commentId: 'child-1',
+      parentCommentId: 'tc-parent',
+      email: 'child1@example.com',
+      commentText: '<p>First reply</p>',
+      createdTime: 1000, // Created first
+      fileId: 'doc-1',
+      fileType: 'DOCX',
+      setActive: vi.fn(),
+      setText: vi.fn(),
+      setIsInternal: vi.fn(),
+      resolveComment: vi.fn(),
+      trackedChange: false,
+      selection: {
+        getValues: () => ({ selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 } }),
+        selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 },
+      },
+    });
+
+    const childComment2 = reactive({
+      uid: 'uid-child-2',
+      commentId: 'child-2',
+      parentCommentId: 'tc-parent',
+      email: 'child2@example.com',
+      commentText: '<p>Second reply</p>',
+      createdTime: 2000, // Created second
+      fileId: 'doc-1',
+      fileType: 'DOCX',
+      setActive: vi.fn(),
+      setText: vi.fn(),
+      setIsInternal: vi.fn(),
+      resolveComment: vi.fn(),
+      trackedChange: false,
+      selection: {
+        getValues: () => ({ selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 } }),
+        selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 },
+      },
+    });
+
+    const { wrapper } = await mountDialog({
+      baseCommentOverrides: {
+        commentId: 'tc-parent',
+        trackedChange: true,
+        trackedChangeType: 'trackDelete',
+        trackedChangeText: null,
+        deletedText: 'Tracked changes',
+        createdTime: 500, // Tracked change created first
+      },
+      // Add children in reverse order to verify sorting works
+      extraComments: [childComment2, childComment1],
+    });
+
+    // Activate the comment so child replies become visible
+    commentsStoreStub.activeComment.value = 'tc-parent';
+    await nextTick();
+
+    // Expand the collapsed thread (>= 2 children triggers collapse)
+    const collapsedPill = wrapper.find('.collapsed-replies');
+    if (collapsedPill.exists()) {
+      await collapsedPill.trigger('click');
+      await nextTick();
+    }
+
+    const headers = wrapper.findAllComponents(CommentHeaderStub);
+    expect(headers).toHaveLength(3);
+
+    // First should be the tracked change parent
+    expect(headers[0].props('comment').commentId).toBe('tc-parent');
+    expect(headers[0].props('comment').trackedChange).toBe(true);
+
+    // Second should be child-1 (created at time 1000)
+    expect(headers[1].props('comment').commentId).toBe('child-1');
+
+    // Third should be child-2 (created at time 2000)
+    expect(headers[2].props('comment').commentId).toBe('child-2');
+  });
+
+  it('threads range-based comments under tracked change parent', async () => {
+    const rangeBasedRoot = reactive({
+      uid: 'uid-range-root',
+      commentId: 'range-root',
+      parentCommentId: null,
+      trackedChangeParentId: 'tc-parent',
+      threadingMethod: 'range-based',
+      email: 'root@example.com',
+      commentText: '<p>Root comment</p>',
+      createdTime: 1000,
+      fileId: 'doc-1',
+      fileType: 'DOCX',
+      setActive: vi.fn(),
+      setText: vi.fn(),
+      setIsInternal: vi.fn(),
+      resolveComment: vi.fn(),
+      trackedChange: false,
+      selection: {
+        getValues: () => ({ selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 } }),
+        selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 },
+      },
+    });
+
+    const replyToRoot = reactive({
+      uid: 'uid-range-reply',
+      commentId: 'range-reply',
+      parentCommentId: 'range-root',
+      email: 'reply@example.com',
+      commentText: '<p>Reply comment</p>',
+      createdTime: 1500,
+      fileId: 'doc-1',
+      fileType: 'DOCX',
+      setActive: vi.fn(),
+      setText: vi.fn(),
+      setIsInternal: vi.fn(),
+      resolveComment: vi.fn(),
+      trackedChange: false,
+      selection: {
+        getValues: () => ({ selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 } }),
+        selectionBounds: { top: 120, bottom: 150, left: 20, right: 40 },
+      },
+    });
+
+    const { wrapper } = await mountDialog({
+      baseCommentOverrides: {
+        commentId: 'tc-parent',
+        trackedChange: true,
+        trackedChangeType: 'trackInsert',
+        trackedChangeText: 'Added',
+        createdTime: 500,
+      },
+      extraComments: [replyToRoot, rangeBasedRoot],
+    });
+
+    // Activate the comment so child replies become visible
+    commentsStoreStub.activeComment.value = 'tc-parent';
+    await nextTick();
+
+    // Expand the collapsed thread (>= 2 children triggers collapse)
+    const collapsedPill = wrapper.find('.collapsed-replies');
+    if (collapsedPill.exists()) {
+      await collapsedPill.trigger('click');
+      await nextTick();
+    }
+
+    const headers = wrapper.findAllComponents(CommentHeaderStub);
+    expect(headers).toHaveLength(3);
+    expect(headers[0].props('comment').commentId).toBe('tc-parent');
+    expect(headers[1].props('comment').commentId).toBe('range-root');
+    expect(headers[2].props('comment').commentId).toBe('range-reply');
+  });
+
+  it('calls cancelComment with superdoc instance when cancel button is clicked', async () => {
+    const { wrapper, baseComment, superdocStub } = await mountDialog();
+
+    // Set up as active comment to show the cancel button
+    commentsStoreStub.activeComment.value = baseComment.commentId;
+    await nextTick();
+
+    // Click the reply pill to expand the editor
+    const pill = wrapper.find('.reply-pill');
+    await pill.trigger('click');
+    await nextTick();
+
+    // Find the cancel button in the reply actions
+    const cancelButton = wrapper.find('button.reply-btn-cancel');
+    expect(cancelButton.exists()).toBe(true);
+
+    await cancelButton.trigger('click');
+
+    // Verify cancelComment was called with the superdoc instance
+    expect(commentsStoreStub.cancelComment).toHaveBeenCalledWith(superdocStub);
+  });
+});

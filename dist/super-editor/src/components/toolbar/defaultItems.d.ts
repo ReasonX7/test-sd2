@@ -1,0 +1,7 @@
+export declare const makeDefaultItems: ({ superToolbar, toolbarIcons, toolbarTexts, toolbarFonts, hideButtons, availableWidth, role, isDev, }?: {
+    isDev?: boolean | undefined;
+}) => {
+    defaultItems: any[];
+    overflowItems: any[];
+};
+//# sourceMappingURL=defaultItems.d.ts.map

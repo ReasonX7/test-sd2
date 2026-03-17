@@ -1,0 +1,33 @@
+import { Extension } from '../../core/index';
+/**
+ * Color value format
+ * @typedef {string} ColorValue
+ * @description Accepts hex colors (#ff0000), rgb(255,0,0), or named colors (red)
+ */
+/**
+ * Configuration options for Color
+ * @typedef {Object} ColorOptions
+ * @category Options
+ * @property {string[]} [types=['textStyle']] Mark types to add color support to
+ */
+/**
+ * Attributes for color marks
+ * @typedef {Object} ColorAttributes
+ * @category Attributes
+ * @property {ColorValue} [color] Text color value
+ * @example
+ * // Apply color to selected text
+ * editor.commands.setColor('#ff0000')
+ *
+ * // Remove color
+ * editor.commands.unsetColor()
+ */
+/**
+ * @module Color
+ * @sidebarTitle Color
+ * @snippetPath /snippets/extensions/color.mdx
+ */
+export declare const Color: Extension<{
+    types: string[];
+}, Record<string, never>>;
+//# sourceMappingURL=color.d.ts.map

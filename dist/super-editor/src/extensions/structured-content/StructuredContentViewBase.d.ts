@@ -1,0 +1,28 @@
+export declare class StructuredContentViewBase {
+    node: any;
+    view: any;
+    getPos: any;
+    decorations: any;
+    innerDecorations: any;
+    editor: any;
+    extension: any;
+    htmlAttributes: any;
+    root: any;
+    isDragging: boolean;
+    constructor(props: any);
+    mount(): void;
+    get dom(): any;
+    get contentDOM(): null;
+    update(node: any, decorations: any, innerDecorations: any): boolean;
+    stopEvent(event: any): boolean;
+    ignoreMutation(mutation: any): boolean;
+    destroy(): void;
+    updateAttributes(attrs: any): any;
+    updateHTMLAttributes(): void;
+    createDragHandle(): HTMLSpanElement;
+    isContentLocked(): boolean;
+    isSdtLocked(): boolean;
+    updateContentEditability(): void;
+    onDragStart(event: any): void;
+}
+//# sourceMappingURL=StructuredContentViewBase.d.ts.map
