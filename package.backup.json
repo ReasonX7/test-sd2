@@ -1,0 +1,122 @@
+{
+  "name": "superdoc",
+  "type": "module",
+  "version": "1.18.0",
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/superdoc-dev/superdoc.git",
+    "directory": "packages/superdoc"
+  },
+  "homepage": "https://www.superdoc.dev/",
+  "bugs": {
+    "url": "https://github.com/superdoc-dev/superdoc/issues"
+  },
+  "readme": "../../README.md",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/superdoc/src/index.d.ts",
+      "source": "./src/index.js",
+      "import": "./dist/superdoc.es.js",
+      "require": "./dist/superdoc.cjs"
+    },
+    "./types": {
+      "types": "./dist/super-editor/src/types.d.ts",
+      "source": "./src/types.ts",
+      "import": "./dist/types.es.js",
+      "require": "./dist/types.cjs"
+    },
+    "./converter": {
+      "import": "./dist/super-editor/converter.es.js"
+    },
+    "./docx-zipper": {
+      "import": "./dist/super-editor/docx-zipper.es.js"
+    },
+    "./super-editor": {
+      "types": "./dist/super-editor/src/index.d.ts",
+      "import": "./dist/super-editor.es.js",
+      "require": "./dist/super-editor.cjs"
+    },
+    "./file-zipper": {
+      "import": "./dist/super-editor/file-zipper.es.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "types": "./dist/superdoc/src/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "super-editor": [
+        "./dist/super-editor/src/index.d.ts"
+      ],
+      "types": [
+        "./dist/super-editor/src/types.d.ts"
+      ]
+    }
+  },
+  "main": "./dist/superdoc.umd.js",
+  "module": "./dist/superdoc.es.js",
+  "scripts": {
+    "dev": "concurrently -k -n VITE,WORD -c cyan,magenta \"vite\" \"node ../../devtools/word-benchmark-sidecar/server.js --stay-alive-on-reuse\"",
+    "dev:collab": "concurrently -k -n VITE,COLLAB,WORD -c cyan,green,magenta \"vite\" \"pnpm run collab-server\" \"node ../../devtools/word-benchmark-sidecar/server.js --stay-alive-on-reuse\"",
+    "collab-server": "pnpm --filter @superdoc-dev/superdoc-yjs-collaboration build && tsx src/dev/collab-server.ts",
+    "word-benchmark-sidecar": "node ../../devtools/word-benchmark-sidecar/server.js",
+    "build": "vite build",
+    "build:dev": "SUPERDOC_SKIP_DTS=1 vite build",
+    "postbuild": "node ./scripts/ensure-types.cjs && node ./scripts/audit-bundle.cjs",
+    "build:es": "vite build && pnpm run postbuild",
+    "watch:es": "vite build --watch",
+    "build:umd": "vite build --config vite.config.umd.js",
+    "watch:umd": "vite build --watch --config vite.config.umd.js",
+    "clean": "rm -rf dist",
+    "pack:local": "pnpm run pack",
+    "pack": "pnpm run build:es && pnpm pack && mv $(ls superdoc-*.tgz) ./superdoc.tgz",
+    "pack:es": "pnpm run build:es && pnpm pack && mv $(ls superdoc-*.tgz) ./superdoc.tgz",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "buffer-crc32": "catalog:",
+    "eventemitter3": "catalog:",
+    "jsdom": "catalog:",
+    "konva": "catalog:",
+    "pinia": "catalog:",
+    "rollup-plugin-copy": "catalog:",
+    "uuid": "catalog:",
+    "vue": "catalog:",
+    "y-websocket": "catalog:"
+  },
+  "peerDependencies": {
+    "@hocuspocus/provider": "^2.13.6",
+    "pdfjs-dist": "^5.4.296",
+    "y-prosemirror": "catalog:",
+    "yjs": "catalog:"
+  },
+  "devDependencies": {
+    "@hocuspocus/provider": "catalog:",
+    "@hocuspocus/server": "catalog:",
+    "@superdoc/common": "workspace:*",
+    "@superdoc-dev/superdoc-yjs-collaboration": "workspace:*",
+    "@superdoc/super-editor": "workspace:*",
+    "@vitejs/plugin-vue": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "concurrently": "catalog:",
+    "jszip": "catalog:",
+    "nodemon": "catalog:",
+    "pdfjs-dist": "catalog:",
+    "postcss-nested": "catalog:",
+    "postcss-prefixwrap": "catalog:",
+    "prosemirror-model": "catalog:",
+    "prosemirror-state": "catalog:",
+    "rollup-plugin-visualizer": "catalog:",
+    "sirv": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vite-plugin-node-polyfills": "catalog:",
+    "vitest": "catalog:",
+    "ws": "^8.18.3",
+    "xml-js": "catalog:"
+  }
+}
