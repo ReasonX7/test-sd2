@@ -70,7 +70,7 @@ declare const Extensions: {
     Decoration: typeof Decoration;
     DecorationSet: typeof DecorationSet;
 };
-export type { Comment, CommentsPayload, FontsResolvedPayload, SuperElement, PaginationPayload, } from './core/types/EditorEvents';
+export type { Comment, CommentsPayload, FontsResolvedPayload, SuperElement, PaginationPayload, SuperFont, SuperFontSupportInfo, } from './core/types/EditorEvents';
 /**
  * Exported classes and components.
  * @module exports

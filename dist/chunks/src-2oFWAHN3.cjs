@@ -102468,7 +102468,7 @@ var _sfc_main$24 = {
 		};
 	}
 };
-var AlignmentButtons_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$24, [["__scopeId", "data-v-25b5c6ed"]]);
+var AlignmentButtons_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$24, [["__scopeId", "data-v-5106af63"]]);
 var _hoisted_1$20 = ["onClick", "onKeydown"];
 var _hoisted_2$15 = { class: "document-mode-column icon-column" };
 var _hoisted_3$11 = ["innerHTML"];
@@ -102618,7 +102618,7 @@ var _sfc_main$22 = {
 		};
 	}
 };
-var LinkedStyle_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$22, [["__scopeId", "data-v-ea0c1be7"]]);
+var LinkedStyle_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$22, [["__scopeId", "data-v-2d52f95b"]]);
 var _hoisted_1$18 = {
 	key: 0,
 	class: "link-title"
@@ -102838,7 +102838,7 @@ var _sfc_main$21 = {
 		};
 	}
 };
-var LinkInput_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$21, [["__scopeId", "data-v-1e1b979c"]]);
+var LinkInput_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$21, [["__scopeId", "data-v-a46acf9b"]]);
 var _hoisted_1$17 = [
 	"aria-label",
 	"onClick",
@@ -102974,7 +102974,7 @@ var _sfc_main$20 = {
 		};
 	}
 };
-var IconGridRow_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$20, [["__scopeId", "data-v-824f2357"]]);
+var IconGridRow_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$20, [["__scopeId", "data-v-1da4eb77"]]);
 var droplet_slash_default = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 512\"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d=\"M320 512c53.2 0 101.4-21.6 136.1-56.6l-298.3-235C140 257.1 128 292.3 128 320c0 106 86 192 192 192zM505.2 370.7c4.4-16.2 6.8-33.1 6.8-50.7c0-91.2-130.2-262.3-166.6-308.3C339.4 4.2 330.5 0 320.9 0l-1.8 0c-9.6 0-18.5 4.2-24.5 11.7C277.8 33 240.7 81.3 205.8 136L38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L505.2 370.7zM224 336c0 44.2 35.8 80 80 80c8.8 0 16 7.2 16 16s-7.2 16-16 16c-61.9 0-112-50.1-112-112c0-8.8 7.2-16 16-16s16 7.2 16 16z\"/></svg>\n";
 var _hoisted_1$16 = { class: "options-grid-wrap" };
 var _hoisted_2$11 = ["innerHTML"];
@@ -104630,7 +104630,7 @@ var _sfc_main$14 = {
 		};
 	}
 };
-var ToolbarButton_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$14, [["__scopeId", "data-v-b91ced00"]]);
+var ToolbarButton_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$14, [["__scopeId", "data-v-f7bcb1aa"]]);
 var _hoisted_1$10 = {
 	class: "toolbar-separator",
 	role: "separator",
@@ -105668,7 +105668,7 @@ var _sfc_main$8 = {
 		};
 	}
 };
-var Toolbar_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$8, [["__scopeId", "data-v-75854f06"]]);
+var Toolbar_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$8, [["__scopeId", "data-v-5c5261c4"]]);
 const toolbarTexts = {
 	bold: "Bold",
 	fontFamily: "Font",
@@ -108028,7 +108028,7 @@ var _sfc_main$5 = {
 		};
 	}
 };
-var GenericPopover_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$5, [["__scopeId", "data-v-6ebffd94"]]);
+var GenericPopover_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$5, [["__scopeId", "data-v-f462075a"]]);
 var _sfc_main$4 = {};
 var _hoisted_1$3 = { class: "placeholder-editor" };
 var _hoisted_2$1 = { class: "placeholder-block" };
@@ -108772,7 +108772,7 @@ var _sfc_main$3 = {
 		};
 	}
 };
-var TableResizeOverlay_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$3, [["__scopeId", "data-v-2cca77cd"]]);
+var TableResizeOverlay_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main$3, [["__scopeId", "data-v-1c1f1397"]]);
 var _hoisted_1$1 = ["data-handle-position", "onMousedown"];
 var OVERLAY_EXPANSION_PX = 2e3;
 var RESIZE_HANDLE_SIZE_PX = 12;
@@ -110158,7 +110158,7 @@ var SuperEditor_vue_vue_type_script_setup_true_lang_default = /* @__PURE__ */ re
 		};
 	}
 });
-var SuperEditor_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(SuperEditor_vue_vue_type_script_setup_true_lang_default, [["__scopeId", "data-v-e6ff4102"]]);
+var SuperEditor_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(SuperEditor_vue_vue_type_script_setup_true_lang_default, [["__scopeId", "data-v-de811719"]]);
 var _hoisted_1 = ["innerHTML"];
 var _sfc_main = {
 	__name: "SuperInput",
@@ -110268,7 +110268,7 @@ var _sfc_main = {
 		};
 	}
 };
-var SuperInput_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main, [["__scopeId", "data-v-0238cc6b"]]);
+var SuperInput_default = /* @__PURE__ */ require__plugin_vue_export_helper.__plugin_vue_export_helper_default(_sfc_main, [["__scopeId", "data-v-bba24676"]]);
 var SlashMenu = ContextMenu_default;
 var Extensions = {
 	Node: Node$1,

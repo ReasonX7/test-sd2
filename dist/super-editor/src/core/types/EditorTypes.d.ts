@@ -74,8 +74,7 @@ export interface PageStyles {
  * Toolbar configuration
  */
 export interface Toolbar {
-    setActiveEditor?: (editor: Editor) => void;
-    [key: string]: unknown;
+    setActiveEditor: (editor: Editor) => void;
 }
 /**
  * Re-export commonly used types

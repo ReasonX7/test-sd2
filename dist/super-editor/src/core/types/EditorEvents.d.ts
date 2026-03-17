@@ -33,9 +33,24 @@ export interface Comment {
     readonly creatorEmail: string;
     readonly creatorName: string;
     readonly elements: SuperElement[];
-    readonly importedId: string;
+    readonly importedId?: string;
     readonly isDone: boolean;
-    readonly parentCommentId: string;
+    readonly parentCommentId?: string;
+    readonly commentText: string;
+}
+export interface SuperFont {
+    readonly fontWeight?: number;
+    readonly key: string;
+    readonly label: string;
+    readonly props?: {
+        readonly style?: {
+            readonly fontFamily?: string;
+        };
+    };
+}
+export interface SuperFontSupportInfo {
+    readonly documentFonts: string[];
+    readonly unsupportedFonts: string[];
 }
 /**
  * Payload for comment-related events

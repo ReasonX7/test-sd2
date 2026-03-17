@@ -1,4 +1,5 @@
 import { EventEmitter } from 'eventemitter3';
+import { Toolbar as BaseToolbar } from '../../core/types/EditorTypes';
 /**
  * @typedef {function(CommandItem): void} CommandCallback
  * A callback function that's executed when a toolbar button is clicked
@@ -111,7 +112,7 @@ import { EventEmitter } from 'eventemitter3';
  * @class
  * @extends EventEmitter
  */
-export declare class SuperToolbar extends EventEmitter {
+export declare class SuperToolbar extends EventEmitter implements BaseToolbar {
     #private;
     /**
      * Default configuration for the toolbar

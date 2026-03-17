@@ -11,6 +11,16 @@ import { ExtensionService } from './ExtensionService';
 import { SuperConverter } from './super-converter/SuperConverter';
 import { PresentationEditor } from './presentation-editor/index';
 import { DocumentApi } from '@superdoc/document-api';
+interface ExportDocxParams {
+    isFinalDoc?: boolean;
+    commentsType?: string;
+    exportJsonOnly?: boolean;
+    exportXmlOnly?: boolean;
+    comments?: Comment[];
+    getUpdatedDocs?: boolean;
+    fieldsHighlightColor?: string | null;
+    compression?: 'DEFLATE' | 'STORE';
+}
 /**
  * Editor lifecycle state.
  *
@@ -533,16 +543,13 @@ export declare class Editor extends EventEmitter<EditorEventMap> {
     /**
      * Export the editor document to DOCX.
      */
-    exportDocx({ isFinalDoc, commentsType, exportJsonOnly, exportXmlOnly, comments, getUpdatedDocs, fieldsHighlightColor, compression, }?: {
-        isFinalDoc?: boolean;
-        commentsType?: string;
-        exportJsonOnly?: boolean;
-        exportXmlOnly?: boolean;
-        comments?: Comment[];
-        getUpdatedDocs?: boolean;
-        fieldsHighlightColor?: string | null;
-        compression?: 'DEFLATE' | 'STORE';
-    }): Promise<Blob | ArrayBuffer | Buffer | Record<string, string | null> | ProseMirrorJSON | string | undefined>;
+    exportDocx(params: ExportDocxParams): Promise<Blob>;
+    exportDocx(params: ExportDocxParams & {
+        exportXmlOnly: true;
+    }): Promise<string>;
+    exportDocx(params: ExportDocxParams & {
+        exportJsonOnly: true;
+    }): Promise<Record<string, string | null>>;
     /**
      * Open a document in the editor.
      *
@@ -756,4 +763,5 @@ export declare class Editor extends EventEmitter<EditorEventMap> {
      */
     closePreview(): void;
 }
+export {};
 //# sourceMappingURL=Editor.d.ts.map
